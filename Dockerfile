@@ -2,20 +2,19 @@
 # Must contain PHP 8.4.29 or later.
 FROM dokuwiki/dokuwiki:stable
 
-# Minimum PHP security patch version.
+# Minimum required PHP version containing December 2026 security fixes.
 ARG MIN_PHP_VERSION=8.4.29
 
-# Verify the base image contains the required PHP security fixes.
-# Fail the build if the base image has not been updated.
+# Verify PHP version before continuing the build.
 RUN php -r ' \
-    $minimum = getenv("MIN_PHP_VERSION"); \
+    $minimum = $argv[1]; \
     if (version_compare(PHP_VERSION, $minimum, "<")) { \
         fwrite(STDERR, "ERROR: PHP " . PHP_VERSION . \
             " is below required version " . $minimum . "\n"); \
         exit(1); \
     } \
     echo "PHP security version verified: " . PHP_VERSION . "\n"; \
-'
+' "${MIN_PHP_VERSION}"
 
 # SMTP plugin configuration.
 ARG SMTP_PLUGIN_VERSION="2023-01-20"
